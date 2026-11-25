@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2a44">
+  <title>暗記PDF</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- 一覧画面 -->
+  <section id="home" class="view">
+    <header class="topbar">
+      <h1>暗記PDF</h1>
+    </header>
+    <main class="home-main">
+      <ul id="docList" class="doc-list"></ul>
+      <div id="emptyState" class="empty" hidden>
+        <p>まだPDFがありません。</p>
+        <p>下の「PDFを追加」から、覚えたい内容のPDFを選んでください。</p>
+      </div>
+    </main>
+    <label class="fab">
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+      ＋ PDFを追加
+    </label>
+  </section>
+
+  <!-- PDF表示画面 -->
+  <section id="viewer" class="view study" hidden>
+    <header class="topbar">
+      <button id="backBtn" class="icon-btn" aria-label="一覧に戻る">←</button>
+      <h1 id="docTitle" class="doc-title"></h1>
+      <div class="seg" role="tablist" aria-label="モード">
+        <button id="studyModeBtn" class="seg-btn active" role="tab">暗記</button>
+        <button id="editModeBtn" class="seg-btn" role="tab">編集</button>
+      </div>
+    </header>
+
+    <div id="pagesScroll" class="pages-scroll">
+      <div id="pagesInner" class="pages-inner"></div>
+    </div>
+
+    <div id="hint" class="hint" hidden></div>
+
+    <footer class="bottombar">
+      <!-- 暗記モード -->
+      <div class="bar study-only">
+        <button id="hideAllBtn" class="btn">全部隠す</button>
+        <button id="showAllBtn" class="btn">全部表示</button>
+        <span id="progress" class="progress"></span>
+      </div>
+      <!-- 編集モード -->
+      <div class="bar edit-only">
+        <div class="seg">
+          <button id="toolTextBtn" class="seg-btn active">文字</button>
+          <button id="toolRectBtn" class="seg-btn">囲む</button>
+        </div>
+        <button id="undoBtn" class="btn" disabled aria-label="元に戻す">↶ 戻す</button>
+        <button id="hideSelBtn" class="btn primary" hidden>選択を隠す</button>
+      </div>
+      <div class="zoom">
+        <button id="zoomOutBtn" class="icon-btn" aria-label="縮小">－</button>
+        <button id="zoomInBtn" class="icon-btn" aria-label="拡大">＋</button>
+      </div>
+    </footer>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

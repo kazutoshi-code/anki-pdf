@@ -1,0 +1,3 @@
+# 個人のPDFは公開しない
+*.pdf
+node_modules/
