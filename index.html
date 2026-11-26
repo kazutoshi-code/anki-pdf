@@ -16,6 +16,7 @@
   <section id="home" class="view">
     <header class="topbar">
       <h1>暗記PDF</h1>
+      <button id="backupBtn" class="topbar-btn">バックアップ</button>
     </header>
     <main class="home-main">
       <ul id="docList" class="doc-list"></ul>
@@ -69,6 +70,33 @@
       </div>
     </footer>
   </section>
+
+  <!-- バックアップ -->
+  <dialog id="backupDialog" class="sheet">
+    <h2>バックアップ</h2>
+
+    <section class="sheet-sec">
+      <h3>バックアップを作る</h3>
+      <p class="sheet-note">追加したPDFと隠した場所を、1つのファイル（.zip）にまとめます。機種変更や別のスマホで使うときに。</p>
+      <button id="makeBackupBtn" class="btn primary wide">バックアップを作成</button>
+      <div id="backupReady" class="backup-ready" hidden>
+        <p id="backupInfo" class="sheet-note"></p>
+        <button id="shareBackupBtn" class="btn primary wide" hidden>送る・保存する</button>
+        <a id="downloadBackupLink" class="btn wide">ファイルとして保存</a>
+      </div>
+    </section>
+
+    <section class="sheet-sec">
+      <h3>バックアップから復元</h3>
+      <p class="sheet-note">作成したバックアップファイルを選ぶと、PDFと隠した場所がこのスマホに追加されます。同じPDFがある場合はバックアップの内容で上書きします。</p>
+      <label class="btn wide">
+        <input id="restoreInput" type="file" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" hidden>
+        バックアップファイルを選ぶ
+      </label>
+    </section>
+
+    <button id="closeBackupBtn" class="btn wide">閉じる</button>
+  </dialog>
 
   <div id="toast" class="toast" hidden></div>
 </body>

@@ -341,3 +341,42 @@ button { font: inherit; color: inherit; }
   max-width: 90vw;
   text-align: center;
 }
+
+/* ---------- バックアップ ---------- */
+.topbar-btn {
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--bar-fg);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sheet {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 0;
+  border-radius: 14px;
+  padding: 18px 16px calc(16px + var(--safe-bottom));
+  color: var(--text);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.sheet::backdrop { background: rgba(10, 14, 22, 0.5); }
+.sheet h2 { margin: 0 0 8px; font-size: 18px; }
+.sheet h3 { margin: 0 0 4px; font-size: 15px; }
+.sheet-sec { border-top: 1px solid #e3e6ec; padding: 14px 0; }
+.sheet-note { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.btn.wide {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+.btn.wide.primary { color: #fff; }
+.backup-ready { margin-top: 12px; display: grid; gap: 8px; }
+.backup-ready .sheet-note { margin: 0; color: #1b6b2a; font-weight: 600; }

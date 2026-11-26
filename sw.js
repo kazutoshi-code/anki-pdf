@@ -1,5 +1,5 @@
 // オフラインでも使えるように、アプリ本体を端末に保存しておく
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `anki-pdf-${VERSION}`;
 const CORE = [
   './',
@@ -7,6 +7,7 @@ const CORE = [
   './style.css',
   './app.js',
   './db.js',
+  './backup.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

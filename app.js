@@ -1,5 +1,6 @@
 import * as pdfjsLib from './vendor/pdfjs/pdf.min.mjs';
 import * as db from './db.js';
+import * as backup from './backup.js';
 
 const vendor = p => new URL(`./vendor/pdfjs/${p}`, import.meta.url).href;
 pdfjsLib.GlobalWorkerOptions.workerSrc = vendor('pdf.worker.min.mjs');
@@ -106,6 +107,96 @@ async function importFile(file) {
   navigator.storage?.persist?.().catch(() => {});
   await renderHome();
   openDoc(doc.id);
+}
+
+/* ============================== バックアップ ============================== */
+
+let backupFile = null;   // 作成したバックアップ（File）
+let backupUrl = null;    // ダウンロード用 URL
+
+function resetBackupReady() {
+  if (backupUrl) URL.revokeObjectURL(backupUrl);
+  backupUrl = null;
+  backupFile = null;
+  $('backupReady').hidden = true;
+  $('makeBackupBtn').hidden = false;
+}
+
+function openBackupDialog() {
+  resetBackupReady();
+  $('backupDialog').showModal();
+}
+
+function closeBackupDialog() {
+  $('backupDialog').close();
+}
+
+async function makeBackup() {
+  const btn = $('makeBackupBtn');
+  btn.disabled = true;
+  btn.textContent = '作成中…';
+  try {
+    const { blob, count } = await backup.createBackup();
+    if (!count) { alert('バックアップするPDFがありません'); return; }
+    const name = backup.backupFileName();
+    backupFile = new File([blob], name, { type: 'application/zip' });
+    backupUrl = URL.createObjectURL(backupFile);
+    const link = $('downloadBackupLink');
+    link.href = backupUrl;
+    link.download = name;
+    const mb = (blob.size / 1024 / 1024).toFixed(1);
+    $('backupInfo').textContent = `✓ 作成しました（PDF ${count}件・${mb}MB）。保存先を選んでください。`;
+    // スマホなら共有メニュー（AirDrop・LINE・「ファイル」に保存 など）が使える
+    $('shareBackupBtn').hidden = !navigator.canShare?.({ files: [backupFile] });
+    btn.hidden = true;
+    $('backupReady').hidden = false;
+  } catch (e) {
+    console.error(e);
+    alert('バックアップを作成できませんでした');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'バックアップを作成';
+  }
+}
+
+async function shareBackup() {
+  if (!backupFile) return;
+  try {
+    await navigator.share({ files: [backupFile], title: backupFile.name });
+  } catch (e) {
+    if (e?.name === 'AbortError') return; // 共有をやめただけ
+    console.error(e);
+    alert('共有できませんでした。「ファイルとして保存」を使ってください');
+  }
+}
+
+async function restoreBackup(file) {
+  if (!file) return;
+  let data;
+  try {
+    data = await backup.readBackup(file);
+  } catch (e) {
+    console.error(e);
+    alert(e.message || 'バックアップを読み込めませんでした');
+    return;
+  }
+  if (!data.items.length) { alert('バックアップにPDFが入っていません'); return; }
+  const dup = data.items.filter(it => it.exists).length;
+  let msg = `バックアップから PDF ${data.items.length}件を復元します。`;
+  if (data.exportedAt) msg += `\n（${formatDate(data.exportedAt)} に作成）`;
+  if (dup) msg += `\n\nそのうち ${dup}件はこのスマホに既にあるため、バックアップの内容で上書きします。`;
+  if (!confirm(msg)) return;
+  try {
+    const { added, updated } = await backup.applyBackup(data);
+    navigator.storage?.persist?.().catch(() => {});
+    closeBackupDialog();
+    await renderHome();
+    toast(`復元しました（追加 ${added}件・上書き ${updated}件）`, 3000);
+  } catch (e) {
+    console.error(e);
+    alert('復元の途中でエラーが起きました。空き容量を確認してください');
+    renderHome();
+  }
 }
 
 /* ============================== 文書を開く／閉じる ============================== */
@@ -828,6 +919,16 @@ function init() {
     const f = e.target.files[0];
     e.target.value = '';
     importFile(f);
+  });
+  $('backupBtn').addEventListener('click', openBackupDialog);
+  $('closeBackupBtn').addEventListener('click', closeBackupDialog);
+  $('backupDialog').addEventListener('close', resetBackupReady);
+  $('makeBackupBtn').addEventListener('click', makeBackup);
+  $('shareBackupBtn').addEventListener('click', shareBackup);
+  $('restoreInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    restoreBackup(f);
   });
   $('backBtn').addEventListener('click', () => history.back());
   window.addEventListener('popstate', () => { if (state.doc) closeDoc(); });

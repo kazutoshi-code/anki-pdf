@@ -1,4 +1,4 @@
-// IndexedDB に PDF本体と帯（隠す範囲）を保存する。データは端末の外に出ない。
+// IndexedDB に PDF本体と帯（隠す範囲）を保存する。データは端末の外に出ない（バックアップを作ったときだけファイルに書き出す）。
 const DB_NAME = 'anki-pdf';
 const DB_VERSION = 1;
 
